@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Wasabai - Music</title>
+
+<style>
+
+html, body {
+
+    margin:0;
+    overflow:hidden;
+    background:white;
+    touch-action:none;
+
+}
+
+canvas {
+
+    display:block;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<script type="module">
+
+
+import * as THREE from 
+"https://cdn.jsdelivr.net/npm/three@0.160/build/three.module.js";
+
+
+
+// SCENE
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0xffffff);
+
+
+
+
+
+// CAMERA
+
+const camera = new THREE.PerspectiveCamera(
+
+60,
+
+window.innerWidth/window.innerHeight,
+
+0.1,
+
+100
+
+);
+
+
+camera.position.set(0,2.5,8);
+
+
+
+
+
+
+
+// RENDERER
+
+const renderer = new THREE.WebGLRenderer({
+
+antialias:true
+
+});
+
+
+renderer.setSize(
+
+window.innerWidth,
+
+window.innerHeight
+
+);
+
+
+renderer.shadowMap.enabled=true;
+
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+
+document.body.appendChild(renderer.domElement);
+
+
+
+
+
+
+
+// MATERIAL
+
+const white = new THREE.MeshStandardMaterial({
+
+color:0xffffff,
+
+roughness:0.08,
+
+metalness:0
+
+});
+
+
+
+
+
+
+const roomSize=14;
+
+
+
+
+function createWall(w,h,d,x,y,z){
+
+
+const mesh=new THREE.Mesh(
+
+new THREE.BoxGeometry(w,h,d),
+
+white
+
+);
+
+
+mesh.position.set(x,y,z);
+
+
+mesh.receiveShadow=true;
+
+
+scene.add(mesh);
+
+
+}
+
+
+
+
+// FLOOR
+
+createWall(
+roomSize,
+0.1,
+roomSize,
+0,
+0,
+0
+);
+
+
+
+// CEILING
+
+createWall(
+roomSize,
+0.1,
+roomSize,
+0,
+roomSize,
+0
+);
+
+
+
+// BACK WALL
+
+createWall(
+roomSize,
+roomSize,
+0.1,
+0,
+roomSize/2,
+-roomSize/2
+);
+
+
+
+// LEFT WALL
+
+createWall(
+0.1,
+roomSize,
+roomSize,
+-roomSize/2,
+roomSize/2,
+0
+);
+
+
+
+// RIGHT WALL
+
+createWall(
+0.1,
+roomSize,
+roomSize,
+roomSize/2,
+roomSize/2,
+0
+);
+
+
+
+
+
+
+
+
+// LIGHT
+
+const light = new THREE.PointLight(
+
+0xffffff,
+
+350,
+
+22
+
+);
+
+
+light.position.set(
+
+0,
+
+roomSize-1,
+
+0
+
+);
+
+
+light.castShadow=true;
+
+
+light.shadow.mapSize.width=2048;
+
+light.shadow.mapSize.height=2048;
+
+
+scene.add(light);
+
+
+
+
+
+
+
+// SOFT LIGHT
+
+scene.add(
+
+new THREE.AmbientLight(
+
+0xffffff,
+
+0.7
+
+)
+
+);
+
+
+
+
+
+// ==========================
+// COMING SOON SIGN
+// ==========================
+
+
+function createComingSoon(){
+
+
+const canvas=document.createElement("canvas");
+
+
+canvas.width=1024;
+
+canvas.height=200;
+
+
+
+const ctx=canvas.getContext("2d");
+
+
+
+ctx.font="bold 70px Arial";
+
+
+ctx.textAlign="center";
+
+
+ctx.textBaseline="middle";
+
+
+
+ctx.fillStyle="#000000";
+
+
+
+ctx.fillText(
+
+"COMING SOON",
+
+512,
+
+100
+
+);
+
+
+
+const texture=new THREE.CanvasTexture(canvas);
+
+
+
+const material=new THREE.MeshBasicMaterial({
+
+map:texture,
+
+transparent:true
+
+});
+
+
+
+const sign=new THREE.Mesh(
+
+new THREE.PlaneGeometry(
+
+3,
+
+0.6
+
+),
+
+material
+
+);
+
+
+
+// BACK WALL
+
+sign.position.set(
+
+0,
+
+3,
+
+-roomSize/2+0.06
+
+);
+
+
+
+scene.add(sign);
+
+
+}
+
+
+
+createComingSoon();
+// ==========================
+// LOOK CONTROL
+// ==========================
+
+
+let dragging=false;
+
+let lastX=0;
+
+let lastY=0;
+
+
+let targetX=0;
+
+let targetY=0;
+
+
+let currentX=0;
+
+let currentY=0;
+
+
+
+function start(x,y){
+
+dragging=true;
+
+lastX=x;
+
+lastY=y;
+
+}
+
+
+
+function move(x,y){
+
+
+if(!dragging) return;
+
+
+let dx=x-lastX;
+
+let dy=y-lastY;
+
+
+targetX += dx*0.002;
+
+targetY += dy*0.002;
+
+
+targetY=Math.max(
+
+-0.4,
+
+Math.min(0.4,targetY)
+
+);
+
+
+lastX=x;
+
+lastY=y;
+
+
+}
+
+
+
+function end(){
+
+dragging=false;
+
+}
+
+
+
+
+window.addEventListener(
+
+"mousedown",
+
+e=>start(e.clientX,e.clientY)
+
+);
+
+
+window.addEventListener(
+
+"mousemove",
+
+e=>move(e.clientX,e.clientY)
+
+);
+
+
+window.addEventListener(
+
+"mouseup",
+
+end
+
+);
+
+
+
+
+
+window.addEventListener(
+
+"touchstart",
+
+e=>{
+
+start(
+
+e.touches[0].clientX,
+
+e.touches[0].clientY
+
+);
+
+}
+
+);
+
+
+
+window.addEventListener(
+
+"touchmove",
+
+e=>{
+
+move(
+
+e.touches[0].clientX,
+
+e.touches[0].clientY
+
+);
+
+}
+
+);
+
+
+
+window.addEventListener(
+
+"touchend",
+
+end
+
+);
+
+
+
+
+
+
+
+
+
+// ==========================
+// ANIMATION
+// ==========================
+
+
+function animate(){
+
+
+requestAnimationFrame(animate);
+
+
+
+currentX +=
+
+(targetX-currentX)*0.08;
+
+
+currentY +=
+
+(targetY-currentY)*0.08;
+
+
+
+
+camera.rotation.y=currentX;
+
+
+camera.rotation.x=currentY;
+
+
+
+renderer.render(
+
+scene,
+
+camera
+
+);
+
+
+
+}
+
+
+
+animate();
+
+
+
+
+
+
+
+
+// ==========================
+// RESIZE
+// ==========================
+
+
+window.addEventListener(
+
+"resize",
+
+()=>{
+
+
+camera.aspect=
+
+window.innerWidth/window.innerHeight;
+
+
+camera.updateProjectionMatrix();
+
+
+renderer.setSize(
+
+window.innerWidth,
+
+window.innerHeight
+
+);
+
+
+}
+
+);
+
+
+
+</script>
+
+
+</body>
+
+</html>
