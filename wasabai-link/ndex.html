@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Wasabai Studios</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+
+
+<style>
+
+
+* {
+
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+
+}
+
+
+
+body {
+
+    height:100vh;
+
+    overflow:hidden;
+
+    background:black;
+
+    color:white;
+
+    cursor:pointer;
+
+}
+
+
+
+.opening {
+
+    position:absolute;
+
+    inset:0;
+
+
+    background-image:url("opening.jpg");
+
+    background-size:cover;
+
+    background-position:center;
+
+
+    opacity:1;
+
+    transition:opacity 2s ease;
+
+}
+
+
+
+.room {
+
+    position:absolute;
+
+    inset:0;
+
+
+    background-image:url("room.jpg");
+
+    background-size:cover;
+
+    background-position:center;
+
+
+    opacity:0;
+
+    transition:opacity 2s ease;
+
+}
+
+
+
+.room::after {
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:rgba(0,0,0,0.18);
+
+}
+
+
+
+
+.archive {
+
+    position:absolute;
+
+
+    bottom:50px;
+
+
+    left:50%;
+
+
+    transform:translateX(-50%);
+
+
+    text-align:center;
+
+
+    opacity:0;
+
+
+    transition:opacity 2s ease;
+
+
+    z-index:3;
+
+}
+
+
+
+.archive h1 {
+
+
+    font-family:'Bree Serif', serif;
+
+
+    font-size:18px;
+
+
+    font-weight:normal;
+
+
+    letter-spacing:2px;
+
+
+    text-decoration:underline;
+
+
+    margin-bottom:22px;
+
+
+}
+
+
+
+
+.archive a {
+
+
+    display:block;
+
+
+    color:white;
+
+
+    text-decoration:none;
+
+
+    font-family:Arial, sans-serif;
+
+
+    font-size:13px;
+
+
+    letter-spacing:3px;
+
+
+    margin-bottom:14px;
+
+
+    opacity:0.8;
+
+
+}
+
+
+
+
+.back {
+
+
+    position:absolute;
+
+
+    bottom:45px;
+
+
+    left:45px;
+
+
+    z-index:5;
+
+
+    color:white;
+
+
+    text-decoration:none;
+
+
+    font-size:24px;
+
+
+    opacity:0;
+
+
+    transition:opacity 2s ease;
+
+
+}
+
+
+
+
+audio {
+
+    display:none;
+
+}
+
+
+
+</style>
+
+
+</head>
+
+
+
+<body onclick="enterRoom()">
+
+
+
+<div class="opening" id="opening"></div>
+
+
+
+<div class="room" id="room"></div>
+
+
+
+
+<audio id="song">
+
+    <source src="yoursong.mp3" type="audio/mpeg">
+
+</audio>
+
+
+
+
+
+<div class="archive" id="archive">
+
+
+<h1>
+ARCHIVE
+</h1>
+
+
+<a href="music.html">
+music
+</a>
+
+
+<a href="film.html">
+film
+</a>
+
+
+<a href="photography.html">
+photography
+</a>
+
+
+<a href="art.html">
+art
+</a>
+
+
+</div>
+
+
+
+
+
+<a href="#" class="back" id="back" onclick="replay(event)">
+←
+</a>
+
+
+
+
+
+<script>
+
+
+let entered = false;
+
+
+
+function enterRoom(){
+
+
+    if(entered) return;
+
+
+    entered = true;
+
+
+
+    let opening = document.getElementById("opening");
+
+    let room = document.getElementById("room");
+
+    let archive = document.getElementById("archive");
+
+    let back = document.getElementById("back");
+
+    let song = document.getElementById("song");
+
+
+
+    song.volume = 0.2;
+
+    song.play();
+
+
+
+    opening.style.opacity = "0";
+
+    room.style.opacity = "1";
+
+
+
+    setTimeout(()=>{
+
+
+        archive.style.opacity = "1";
+
+        back.style.opacity = "0.75";
+
+
+    },1500);
+
+
+
+}
+
+
+
+
+function replay(event){
+
+
+    event.preventDefault();
+
+
+    let opening = document.getElementById("opening");
+
+    let room = document.getElementById("room");
+
+    let archive = document.getElementById("archive");
+
+    let back = document.getElementById("back");
+
+    let song = document.getElementById("song");
+
+
+
+    song.pause();
+
+    song.currentTime = 0;
+
+
+
+    archive.style.opacity = "0";
+
+    back.style.opacity = "0";
+
+    room.style.opacity = "0";
+
+
+
+    setTimeout(()=>{
+
+
+        opening.style.opacity = "1";
+
+
+        entered = false;
+
+
+
+    },1000);
+
+
+
+}
+
+
+
+</script>
+
+
+
+</body>
+
+
+</html>
