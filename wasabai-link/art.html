@@ -22,12 +22,86 @@ canvas {
 
 }
 
+/* ARTWORK VIEW */
+
+#artOverlay {
+
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.94);
+    z-index:10;
+    overflow-y:auto;
+    padding:40px 20px;
+    box-sizing:border-box;
+    color:white;
+    text-align:center;
+
+}
+
+#artOverlay img {
+
+    display:block;
+    max-width:90vw;
+    max-height:72vh;
+    object-fit:contain;
+    margin:0 auto 25px auto;
+
+}
+
+#artDescription {
+
+    max-width:750px;
+    margin:0 auto;
+    text-align:left;
+    line-height:1.6;
+    font-size:16px;
+    font-weight:normal;
+
+}
+
+#artDescription p {
+
+    margin:0 0 18px 0;
+
+}
+
+#closeOverlay {
+
+    position:fixed;
+    top:18px;
+    right:25px;
+    color:white;
+    background:none;
+    border:none;
+    font-size:32px;
+    cursor:pointer;
+    z-index:11;
+
+}
+
 </style>
 
 </head>
 
 
 <body>
+
+<div id="artOverlay">
+
+    <button id="closeOverlay" aria-label="Close">&times;</button>
+
+    <img src="artwithE.JPG" alt="Artwork drawn by Emma Rohee and Jin">
+
+    <div id="artDescription">
+
+        <p>Drawn by Emma Rohee and Jin, Nov. 27 2026 on the top of a bunk bed, somewhere in Los Angeles.</p>
+
+        <p>The Story: Emma Rohee came up to the bed, finally. We sat together and started drawing in my doodling book. I had a pencil then Rohee wanted me to bring another one and elegantly sat around as she kept around the pencil we already had. We never sat still with the creative ideas that may even have been quite impulsive and a bit primal. We started with organized, normal doodling but overtime things got interesting. We were both drawing tents, Emma on the right page and I on the left page. The tent turned into a starlike figure with two dots for eyes and a cute stubby nose and a mustache. Emma looked and saw my art, admired it, then decided she wanted to join in. She then proceeded to make it a girl, gave it two dots above the stout, maybe trying to make nostrils and also drew a sun around the face, gave it long black fingers, one foot, and a bad output situation(dung/poop/etc.). Both of us laughing and giggling and most importantly having fun.</p>
+
+    </div>
+
+</div>
 
 
 <script type="module">
@@ -282,104 +356,105 @@ new THREE.AmbientLight(
 
 
 // ==========================
-// COMING SOON SIGN
+// ARTWORK
 // ==========================
 
+let artwork;
 
-function createComingSoon(){
+const textureLoader = new THREE.TextureLoader();
 
+textureLoader.load("artwithE.JPG", function(texture) {
 
-const canvas=document.createElement("canvas");
+    const imageWidth = texture.image.width;
+    const imageHeight = texture.image.height;
 
+    const aspectRatio = imageWidth / imageHeight;
 
-canvas.width=1024;
+    const artWidth = 3;
+    const artHeight = artWidth / aspectRatio;
 
-canvas.height=200;
+    const material = new THREE.MeshBasicMaterial({
 
+        map:texture,
+        side:THREE.DoubleSide
 
+    });
 
-const ctx=canvas.getContext("2d");
+    artwork = new THREE.Mesh(
 
+        new THREE.PlaneGeometry(
+            artWidth,
+            artHeight
+        ),
 
+        material
 
-ctx.font="bold 70px Arial";
+    );
 
+    artwork.position.set(
 
-ctx.textAlign="center";
+        0,
+        3,
+        -roomSize/2+0.06
 
+    );
 
-ctx.textBaseline="middle";
-
-
-
-ctx.fillStyle="#000000";
-
-
-
-ctx.fillText(
-
-"COMING SOON",
-
-512,
-
-100
-
-);
-
-
-
-const texture=new THREE.CanvasTexture(canvas);
-
-
-
-const material=new THREE.MeshBasicMaterial({
-
-map:texture,
-
-transparent:true
+    scene.add(artwork);
 
 });
 
 
 
-const sign=new THREE.Mesh(
+// ==========================
+// ARTWORK CLICK
+// ==========================
 
-new THREE.PlaneGeometry(
+const raycaster = new THREE.Raycaster();
 
-3,
+const mouse = new THREE.Vector2();
 
-0.6
+const artOverlay = document.getElementById("artOverlay");
 
-),
-
-material
-
-);
+const closeOverlay = document.getElementById("closeOverlay");
 
 
+function openArtwork(x,y) {
 
-// BACK WALL
+    if (!artwork) return;
 
-sign.position.set(
+    mouse.x = (x/window.innerWidth)*2-1;
 
-0,
+    mouse.y = -(y/window.innerHeight)*2+1;
 
-3,
+    raycaster.setFromCamera(mouse,camera);
 
--roomSize/2+0.06
+    const intersects = raycaster.intersectObject(artwork);
 
-);
+    if (intersects.length > 0) {
 
+        artOverlay.style.display = "block";
 
-
-scene.add(sign);
-
+    }
 
 }
 
 
+renderer.domElement.addEventListener("click", function(e) {
 
-createComingSoon();
+    openArtwork(e.clientX,e.clientY);
+
+});
+
+
+closeOverlay.addEventListener("click", function() {
+
+    artOverlay.style.display = "none";
+
+});
+
+
+
+
 // ==========================
 // LOOK CONTROL
 // ==========================
